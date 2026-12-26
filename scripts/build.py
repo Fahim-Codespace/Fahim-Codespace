@@ -121,6 +121,20 @@ SHARED_CSS = """
   80% { opacity: 0.55; }
   100% { transform: translateX(120%); opacity: 0; }
 }
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.95; }
+}
+@keyframes barBreathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+@keyframes sweepBar {
+  0% { transform: translateX(-100%); opacity: 0; }
+  15% { opacity: 0.32; }
+  85% { opacity: 0.32; }
+  100% { transform: translateX(460%); opacity: 0; }
+}
 .serif { font-family: """ + SERIF + """; }
 .sans  { font-family: """ + SANS + """; }
 .mono  { font-family: """ + MONO + """; }
@@ -136,6 +150,20 @@ SHARED_CSS = """
 .orbit-rev { transform-origin: 845px 200px; animation: spinRev 22s linear infinite; }
 .nudge { display: inline-block; animation: nudge 2.6s ease-in-out infinite; }
 .shimmer { animation: shimmer 4.2s ease-in-out infinite; }
+.glow-dot { animation: glowPulse 3.2s ease-in-out infinite; }
+.bar-live { animation: growY 0.75s cubic-bezier(0.22, 1, 0.36, 1) both, barBreathe 3.4s ease-in-out 1.4s infinite; }
+.sweep { animation: sweepBar 5.5s ease-in-out infinite; }
+/* Interactive :hover styles (active when viewing SVG directly; GitHub img tags block pointer events) */
+.tk-item { transition: transform 0.22s ease, opacity 0.22s ease; cursor: default; }
+.tk-item:hover { transform: translateX(4px); }
+.tk-item:hover .tk-dot { opacity: 1; fill: ACCENT_COLOR; }
+.kpi-card { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.kpi-card:hover { transform: translateY(-3px); }
+.kpi-card:hover .kpi-box { stroke: ACCENT_COLOR; }
+.bar-hit { transition: opacity 0.2s ease; }
+.bar-hit:hover { opacity: 0.72; }
+.lang-seg { transition: opacity 0.2s ease, transform 0.2s ease; }
+.lang-seg:hover { opacity: 0.78; }
 """
 
 
@@ -145,9 +173,10 @@ def esc(text: str) -> str:
 
 def svg_wrap(w: int, h: int, body: str, t: dict, bg_card: bool = False) -> str:
     bg = t["card"] if bg_card else t["bg"]
+    css = SHARED_CSS.replace("ACCENT_COLOR", t["accent"])
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">\n'
-        f"  <style>{SHARED_CSS}</style>\n"
+        f"  <style>{css}</style>\n"
         f'  <rect width="{w}" height="{h}" fill="{bg}"/>\n'
         f"{body}\n"
         f"</svg>\n"
@@ -409,9 +438,12 @@ def make_toolkit(t: dict) -> str:
         for j, item in enumerate(items):
             iy = 132 + j * 24
             idly = cd + 0.08 + j * 0.045
+            dot_delay = (i * 0.45 + j * 0.35)
             col_svgs.append(
-                f'<rect x="{x}" y="{iy - 5}" width="4" height="4" fill="{t["rule"]}" class="fade" style="animation-delay:{idly:.2f}s"/>'
+                f'<g class="tk-item">'
+                f'<rect x="{x}" y="{iy - 5}" width="4" height="4" fill="{t["accent"]}" class="tk-dot glow-dot" style="animation-delay:{dot_delay:.2f}s"/>'
                 f'<text x="{x + 12}" y="{iy}" class="sans rise" font-size="13.5" fill="{t["ink"]}" style="animation-delay:{idly:.2f}s">{esc(item)}</text>'
+                f'</g>'
             )
 
     body = f"""
@@ -427,7 +459,7 @@ def make_toolkit(t: dict) -> str:
 
 
 def make_pulse(t: dict, stats: dict) -> str:
-    w, h = 1000, 495
+    w, h = 1000, 520
     kpis = [
         (str(stats["total_contributions"]), "CONTRIBUTIONS", "LAST 12 MONTHS"),
         (str(stats["commits"]), "COMMITS", "PUBLIC & PRIVATE"),
@@ -439,21 +471,22 @@ def make_pulse(t: dict, stats: dict) -> str:
         x = 40 + i * 234
         kd = 0.06 + i * 0.09
         kpi_svgs.append(
-            f'<g class="rise" style="animation-delay:{kd:.2f}s">'
-            f'<rect x="{x}" y="78" width="218" height="92" rx="3" fill="{t["card"]}" stroke="{t["rule"]}" stroke-width="1"/>'
+            f'<g class="rise kpi-card" style="animation-delay:{kd:.2f}s">'
+            f'<rect x="{x}" y="78" width="218" height="92" rx="3" fill="{t["card"]}" stroke="{t["rule"]}" stroke-width="1" class="kpi-box"/>'
+            f'<rect x="{x}" y="78" width="44" height="1.5" fill="{t["accent"]}" class="shimmer" style="animation-delay:{i * 0.9:.1f}s"/>'
             f'<text x="{x + 18}" y="128" class="serif" font-size="44" fill="{t["accent"] if i == 0 else t["ink"]}">{esc(val)}</text>'
             f'<text x="{x + 18}" y="148" class="mono" font-size="9.5" letter-spacing="1.6" fill="{t["ink_soft"]}">{esc(label)}</text>'
             f'<text x="{x + 18}" y="162" class="mono" font-size="8.5" letter-spacing="1.2" fill="{t["muted"]}">{esc(sub)}</text>'
             f'</g>'
         )
 
-    # Weekly bar chart
+    # Weekly bar chart (extra breathing room above peak bar so PEAK label never overlaps heading)
     weekly = stats["weekly"]
     n = len(weekly) or 1
     peak = max(weekly) if weekly else 1
     peak_idx = stats.get("peak_week_idx", 0)
     chart_x, chart_w = 40, 920
-    chart_bottom, chart_h = 338, 118
+    chart_bottom, chart_h = 362, 118
     step = chart_w / n
     bar_w = max(4.0, step - 3.0)
 
@@ -464,18 +497,21 @@ def make_pulse(t: dict, stats: dict) -> str:
         by = chart_bottom - bh
         if c == 0:
             fill = t["bar_zero"]
+            cls = "grow"
         elif i == peak_idx:
             fill = t["accent"]
+            cls = "bar-live bar-hit"
         else:
             fill = t["bar_fill"]
+            cls = "grow bar-hit"
         delay = 0.015 * i
         bars.append(
-            f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" fill="{fill}" class="grow" style="animation-delay:{delay:.3f}s"/>'
+            f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" fill="{fill}" class="{cls}" style="animation-delay:{delay:.3f}s"/>'
         )
 
-    # Peak label
+    # Peak label (positioned cleanly above the bar & below the section label)
     px = chart_x + peak_idx * step + bar_w / 2
-    py = chart_bottom - chart_h - 8
+    py = chart_bottom - chart_h - 14
     px_clamped = max(80, min(920, px))
     peak_lbl = (
         f'<circle cx="{px:.1f}" cy="{chart_bottom - chart_h:.1f}" r="4.5" fill="none" stroke="{t["accent"]}" stroke-width="1" class="ping"/>'
@@ -501,7 +537,7 @@ def make_pulse(t: dict, stats: dict) -> str:
 
     # Languages bar
     langs = stats["languages"]
-    lang_y = 408
+    lang_y = 432
     lang_bars = []
     lx = 40.0
     total_pct = sum(item["pct"] for item in langs) or 100.0
@@ -513,35 +549,37 @@ def make_pulse(t: dict, stats: dict) -> str:
         col = shades[i % len(shades)]
         if seg_w > 1:
             lang_bars.append(
-                f'<rect x="{lx:.1f}" y="{lang_y}" width="{seg_w:.1f}" height="14" fill="{col}" class="draw" style="animation-delay:{0.4 + 0.08*i:.2f}s"/>'
+                f'<rect x="{lx:.1f}" y="{lang_y}" width="{seg_w:.1f}" height="14" fill="{col}" class="draw lang-seg" style="animation-delay:{0.4 + 0.08*i:.2f}s"/>'
             )
         lx += seg_w + 2.0
         lbl = f"{item['name']} {item['pct']:.1f}%"
         legend.append(
-            f'<rect x="{leg_x:.1f}" y="{lang_y + 30}" width="9" height="9" fill="{col}"/>'
+            f'<rect x="{leg_x:.1f}" y="{lang_y + 30}" width="9" height="9" fill="{col}" class="glow-dot" style="animation-delay:{i * 0.4:.2f}s"/>'
             f'<text x="{leg_x + 14:.1f}" y="{lang_y + 38.5}" class="mono" font-size="11" fill="{t["ink"]}">{esc(lbl)}</text>'
         )
         leg_x += max(108, len(lbl) * 7.2 + 30)
 
     body = f"""
-    <text x="40" y="42" class="mono" font-size="11" letter-spacing="2.2" fill="{t['muted']}">04  —  PULSE</text>
-    <text x="960" y="42" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="{t['muted']}">GITHUB ACTIVITY SNAPSHOT</text>
-    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}"/>
+    <text x="40" y="42" class="mono fade" font-size="11" letter-spacing="2.2" fill="{t['muted']}">04  —  PULSE</text>
+    <text x="960" y="42" text-anchor="end" class="mono fade" font-size="11" letter-spacing="2" fill="{t['muted']}">GITHUB ACTIVITY SNAPSHOT</text>
+    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}" class="draw"/>
 
     {"".join(kpi_svgs)}
 
-    <text x="40" y="204" class="mono" font-size="10" letter-spacing="2" fill="{t['muted']}">WEEKLY CONTRIBUTIONS  ·  52 WEEKS</text>
+    <text x="40" y="204" class="mono fade" font-size="10" letter-spacing="2" fill="{t['muted']}">WEEKLY CONTRIBUTIONS  ·  52 WEEKS</text>
     {"".join(bars)}
-    <rect x="40" y="{chart_bottom}" width="920" height="1.5" fill="{t['ink']}"/>
+    <rect x="40" y="{chart_bottom}" width="920" height="1.5" fill="{t['ink']}" class="draw"/>
     {peak_lbl}
     {"".join(month_ticks)}
 
-    <text x="40" y="394" class="mono" font-size="10" letter-spacing="2" fill="{t['muted']}">LANGUAGES  ·  BY BYTES ACROSS PUBLIC REPOS</text>
+    <text x="40" y="418" class="mono fade" font-size="10" letter-spacing="2" fill="{t['muted']}">LANGUAGES  ·  BY BYTES ACROSS PUBLIC REPOS</text>
+    <clipPath id="lang-clip"><rect x="40" y="{lang_y}" width="920" height="14"/></clipPath>
     {"".join(lang_bars)}
+    <g clip-path="url(#lang-clip)"><rect x="40" y="{lang_y}" width="160" height="14" fill="#FFFFFF" class="sweep"/></g>
     {"".join(legend)}
 
-    <text x="960" y="478" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.8" fill="{t['muted']}">{HANDLE}  ·  UPDATED {esc(stats['updated'])}</text>
-    <rect x="40" y="490" width="920" height="1" fill="{t['rule']}"/>
+    <text x="960" y="502" text-anchor="end" class="mono fade" font-size="9.5" letter-spacing="1.8" fill="{t['muted']}">{HANDLE}  ·  UPDATED {esc(stats['updated'])}</text>
+    <rect x="40" y="514" width="920" height="1" fill="{t['rule']}" class="draw" style="animation-delay:0.6s"/>
     """
     return svg_wrap(w, h, body, t)
 
