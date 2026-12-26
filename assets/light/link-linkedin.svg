@@ -20,21 +20,58 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.65; }
+  80%, 100% { transform: scale(2.8); opacity: 0; }
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spinRev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes nudge {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2.5px, -2.5px); }
+}
+@keyframes growDown {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes drawPath {
+  from { stroke-dashoffset: 1200; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes shimmer {
+  0% { transform: translateX(-120%); opacity: 0; }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.55; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
 .serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
 .sans  { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif; }
 .mono  { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
 .fade  { animation: fadeIn 0.7s ease-out both; }
 .rise  { animation: fadeUp 0.65s ease-out both; }
-.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.grow-d { transform-box: fill-box; transform-origin: top; animation: growDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw-p { stroke-dasharray: 1200; animation: drawPath 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .pulse { animation: pulseDot 2.4s ease-in-out infinite; }
+.ping  { transform-box: fill-box; transform-origin: center; animation: ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.orbit { transform-origin: 845px 200px; animation: spinSlow 36s linear infinite; }
+.orbit-rev { transform-origin: 845px 200px; animation: spinRev 22s linear infinite; }
+.nudge { display: inline-block; animation: nudge 2.6s ease-in-out infinite; }
+.shimmer { animation: shimmer 4.2s ease-in-out infinite; }
 </style>
   <rect width="490" height="92" fill="#F6F5F0"/>
 
-    <rect x="18" y="8" width="454" height="74" rx="3" fill="#FFFFFF" stroke="#DBD9D0" stroke-width="1"/>
-    <rect x="18" y="8" width="4" height="74" fill="#0284C7"/>
-    <text x="42" y="42" class="serif" font-size="25" fill="#0F172A">LinkedIn</text>
-    <text x="42" y="64" class="mono" font-size="10.5" letter-spacing="0.8" fill="#64748B">linkedin.com/in/md-fahim-imam</text>
-    <text x="448" y="52" text-anchor="end" class="mono" font-size="18" fill="#0284C7">↗</text>
+    <rect x="18" y="8" width="454" height="74" rx="3" fill="#FFFFFF" stroke="#DBD9D0" stroke-width="1" class="fade"/>
+    <rect x="18" y="8" width="4" height="74" fill="#0284C7" class="grow-d" style="animation-delay:0.1s"/>
+    <text x="42" y="42" class="serif rise" font-size="25" fill="#0F172A" style="animation-delay:0.12s">LinkedIn</text>
+    <text x="42" y="64" class="mono fade" font-size="10.5" letter-spacing="0.8" fill="#64748B" style="animation-delay:0.2s">linkedin.com/in/md-fahim-imam</text>
+    <text x="448" y="52" text-anchor="end" class="mono nudge" font-size="18" fill="#0284C7">↗</text>
     
 </svg>

@@ -91,14 +91,51 @@ SHARED_CSS = """
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.65; }
+  80%, 100% { transform: scale(2.8); opacity: 0; }
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spinRev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes nudge {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2.5px, -2.5px); }
+}
+@keyframes growDown {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes drawPath {
+  from { stroke-dashoffset: 1200; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes shimmer {
+  0% { transform: translateX(-120%); opacity: 0; }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.55; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
 .serif { font-family: """ + SERIF + """; }
 .sans  { font-family: """ + SANS + """; }
 .mono  { font-family: """ + MONO + """; }
 .fade  { animation: fadeIn 0.7s ease-out both; }
 .rise  { animation: fadeUp 0.65s ease-out both; }
-.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.grow-d { transform-box: fill-box; transform-origin: top; animation: growDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw-p { stroke-dasharray: 1200; animation: drawPath 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .pulse { animation: pulseDot 2.4s ease-in-out infinite; }
+.ping  { transform-box: fill-box; transform-origin: center; animation: ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.orbit { transform-origin: 845px 200px; animation: spinSlow 36s linear infinite; }
+.orbit-rev { transform-origin: 845px 200px; animation: spinRev 22s linear infinite; }
+.nudge { display: inline-block; animation: nudge 2.6s ease-in-out infinite; }
+.shimmer { animation: shimmer 4.2s ease-in-out infinite; }
 """
 
 
@@ -224,39 +261,46 @@ def make_header(t: dict, stats: dict) -> str:
     decor = f"""
     <g class="fade" style="animation-delay:0.25s">
       <circle cx="{cx}" cy="{cy}" r="96" fill="none" stroke="{t['rule']}" stroke-width="1"/>
-      <circle cx="{cx}" cy="{cy}" r="64" fill="none" stroke="{t['rule']}" stroke-width="1" stroke-dasharray="3 5"/>
+      <g class="orbit-rev">
+        <circle cx="{cx}" cy="{cy}" r="64" fill="none" stroke="{t['rule']}" stroke-width="1" stroke-dasharray="3 5"/>
+        <circle cx="{cx - 64}" cy="{cy}" r="3" fill="{t['accent']}"/>
+      </g>
       <circle cx="{cx}" cy="{cy}" r="32" fill="{t['accent_soft']}" stroke="{t['accent']}" stroke-width="1.2"/>
+      <circle cx="{cx}" cy="{cy}" r="6" fill="none" stroke="{t['accent']}" stroke-width="1.2" class="ping"/>
       <circle cx="{cx}" cy="{cy}" r="4.5" fill="{t['accent']}" class="pulse"/>
       <line x1="{cx - 118}" y1="{cy}" x2="{cx + 118}" y2="{cy}" stroke="{t['rule']}" stroke-width="1"/>
       <line x1="{cx}" y1="{cy - 118}" x2="{cx}" y2="{cy + 118}" stroke="{t['rule']}" stroke-width="1"/>
-      <circle cx="{cx + 68}" cy="{cy - 68}" r="4" fill="{t['ink']}"/>
-      <text x="{cx + 76}" y="{cy - 74}" class="mono" font-size="9.5" letter-spacing="1.5" fill="{t['muted']}">AI · WEB</text>
-      <circle cx="{cx - 50}" cy="{cy + 82}" r="3.5" fill="{t['accent']}"/>
-      <text x="{cx - 118}" y="{cy + 98}" class="mono" font-size="9.5" letter-spacing="1.5" fill="{t['muted']}">DHAKA · BD</text>
+      <g class="orbit">
+        <circle cx="{cx + 68}" cy="{cy - 68}" r="4.5" fill="{t['ink']}"/>
+        <circle cx="{cx - 50}" cy="{cy + 82}" r="3.5" fill="{t['accent']}"/>
+      </g>
+      <text x="{cx + 76}" y="{cy - 74}" class="mono fade" font-size="9.5" letter-spacing="1.5" fill="{t['muted']}" style="animation-delay:0.55s">AI · WEB</text>
+      <text x="{cx - 118}" y="{cy + 98}" class="mono fade" font-size="9.5" letter-spacing="1.5" fill="{t['muted']}" style="animation-delay:0.65s">DHAKA · BD</text>
     </g>
     """
 
     body = f"""
     {"".join(lines)}
     <!-- Top masthead bar -->
-    <rect x="40" y="32" width="920" height="1" fill="{t['rule']}"/>
+    <rect x="40" y="32" width="920" height="1" fill="{t['rule']}" class="draw" style="animation-delay:0.02s"/>
+    <circle cx="48" cy="54" r="5" fill="none" stroke="{t['accent']}" stroke-width="1" class="ping"/>
     <circle cx="48" cy="54" r="4" fill="{t['accent']}" class="pulse"/>
-    <text x="60" y="58" class="mono" font-size="11" letter-spacing="2" fill="{t['muted']}">{HANDLE}  ·  PROFILE EDITION</text>
-    <text x="960" y="58" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="{t['muted']}">UPDATED {esc(stats['updated'])}</text>
-    <rect x="40" y="74" width="920" height="1" fill="{t['rule']}"/>
+    <text x="60" y="58" class="mono fade" font-size="11" letter-spacing="2" fill="{t['muted']}" style="animation-delay:0.08s">{HANDLE}  ·  PROFILE EDITION</text>
+    <text x="960" y="58" text-anchor="end" class="mono fade" font-size="11" letter-spacing="2" fill="{t['muted']}" style="animation-delay:0.12s">UPDATED {esc(stats['updated'])}</text>
+    <rect x="40" y="74" width="920" height="1" fill="{t['rule']}" class="draw" style="animation-delay:0.1s"/>
 
     {decor}
 
     <!-- Display typography -->
     <text x="40" y="138" class="mono rise" font-size="11" letter-spacing="2.4" fill="{t['accent']}" style="animation-delay:0.05s">00  —  HELLO, WORLD</text>
-    <text x="36" y="218" class="serif rise" font-size="76" font-weight="400" letter-spacing="-1.5" fill="{t['ink']}" style="animation-delay:0.12s">Md. Fahim</text>
-    <text x="36" y="288" class="serif rise" font-size="76" font-style="italic" font-weight="400" letter-spacing="-1.5" fill="{t['accent']}" style="animation-delay:0.20s">Imam<tspan font-style="normal" fill="{t['ink']}">.</tspan></text>
+    <text x="36" y="218" class="serif rise" font-size="76" font-weight="400" letter-spacing="-1.5" fill="{t['ink']}" style="animation-delay:0.14s">Md. Fahim</text>
+    <text x="36" y="288" class="serif rise" font-size="76" font-style="italic" font-weight="400" letter-spacing="-1.5" fill="{t['accent']}" style="animation-delay:0.24s">Imam<tspan font-style="normal" fill="{t['ink']}">.</tspan></text>
 
     <!-- Subtitle -->
-    <text x="40" y="332" class="sans rise" font-size="16" fill="{t['ink_soft']}" style="animation-delay:0.28s">Frontend &amp; full-stack builder  ·  AI automation &amp; ML enthusiast</text>
+    <text x="40" y="332" class="sans rise" font-size="16" fill="{t['ink_soft']}" style="animation-delay:0.34s">Frontend &amp; full-stack builder  ·  AI automation &amp; ML enthusiast</text>
 
     <!-- Bottom rule -->
-    <rect x="40" y="362" width="920" height="1.5" fill="{t['ink']}"/>
+    <rect x="40" y="362" width="920" height="1.5" fill="{t['ink']}" class="draw" style="animation-delay:0.3s"/>
     """
     return svg_wrap(w, h, body, t)
 
@@ -271,24 +315,25 @@ def make_about(t: dict) -> str:
     pillar_svg = []
     for i, (label, line1, line2) in enumerate(pillars):
         x = 40 + i * 314
+        delay = 0.18 + i * 0.12
         pillar_svg.append(
-            f'<rect x="{x}" y="156" width="28" height="2" fill="{t["accent"]}"/>'
-            f'<text x="{x}" y="178" class="mono" font-size="10" letter-spacing="2" fill="{t["muted"]}">{esc(label)}</text>'
-            f'<text x="{x}" y="202" class="sans" font-size="13.5" fill="{t["ink_soft"]}">{esc(line1)}</text>'
-            f'<text x="{x}" y="220" class="sans" font-size="13.5" fill="{t["ink_soft"]}">{esc(line2)}</text>'
+            f'<rect x="{x}" y="156" width="28" height="2" fill="{t["accent"]}" class="draw" style="animation-delay:{delay:.2f}s"/>'
+            f'<text x="{x}" y="178" class="mono rise" font-size="10" letter-spacing="2" fill="{t["muted"]}" style="animation-delay:{delay + 0.05:.2f}s">{esc(label)}</text>'
+            f'<text x="{x}" y="202" class="sans rise" font-size="13.5" fill="{t["ink_soft"]}" style="animation-delay:{delay + 0.10:.2f}s">{esc(line1)}</text>'
+            f'<text x="{x}" y="220" class="sans rise" font-size="13.5" fill="{t["ink_soft"]}" style="animation-delay:{delay + 0.15:.2f}s">{esc(line2)}</text>'
         )
 
     body = f"""
-    <text x="40" y="42" class="mono" font-size="11" letter-spacing="2.2" fill="{t['muted']}">01  —  ABOUT</text>
-    <text x="960" y="42" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="{t['accent']}">OPEN TO COLLABORATION</text>
-    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}"/>
+    <text x="40" y="42" class="mono fade" font-size="11" letter-spacing="2.2" fill="{t['muted']}">01  —  ABOUT</text>
+    <text x="960" y="42" text-anchor="end" class="mono fade pulse" font-size="11" letter-spacing="2" fill="{t['accent']}">OPEN TO COLLABORATION</text>
+    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}" class="draw" style="animation-delay:0.05s"/>
 
-    <text x="40" y="100" class="serif rise" font-size="30" fill="{t['ink']}">Turning curiosity about <tspan font-style="italic" fill="{t['accent']}">AI &amp; web systems</tspan></text>
-    <text x="40" y="136" class="serif rise" font-size="30" fill="{t['ink']}">into clean, shipped products.</text>
+    <text x="40" y="100" class="serif rise" font-size="30" fill="{t['ink']}" style="animation-delay:0.08s">Turning curiosity about <tspan font-style="italic" fill="{t['accent']}">AI &amp; web systems</tspan></text>
+    <text x="40" y="136" class="serif rise" font-size="30" fill="{t['ink']}" style="animation-delay:0.16s">into clean, shipped products.</text>
 
     {"".join(pillar_svg)}
 
-    <rect x="40" y="246" width="920" height="1" fill="{t['rule']}"/>
+    <rect x="40" y="246" width="920" height="1" fill="{t['rule']}" class="draw" style="animation-delay:0.45s"/>
     """
     return svg_wrap(w, h, body, t)
 
@@ -329,16 +374,17 @@ def make_work_card(
 
     body = f"""
     {header}
-    <rect x="40" y="{top_pad}" width="920" height="{card_h}" rx="3" fill="{t['card']}" stroke="{t['rule']}" stroke-width="1"/>
-    <rect x="40" y="{top_pad}" width="4" height="{card_h}" fill="{t['accent']}"/>
+    <rect x="40" y="{top_pad}" width="920" height="{card_h}" rx="3" fill="{t['card']}" stroke="{t['rule']}" stroke-width="1" class="fade"/>
+    <rect x="40" y="{top_pad}" width="4" height="{card_h}" fill="{t['accent']}" class="grow-d" style="animation-delay:0.12s"/>
+    <rect x="44" y="{top_pad}" width="220" height="1.5" fill="{t['accent']}" opacity="0.5" class="shimmer"/>
 
-    <text x="66" y="{top_pad + 54}" class="mono" font-size="13" font-weight="600" letter-spacing="1.5" fill="{t['accent']}">{esc(index)}</text>
-    <text x="112" y="{top_pad + 58}" class="serif" font-size="36" fill="{t['ink']}">{esc(title)}</text>
-    <text x="932" y="{top_pad + 48}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="1.4" fill="{t['muted']}">{esc(meta_right)}</text>
-    <text x="932" y="{top_pad + 120}" text-anchor="end" class="mono" font-size="16" fill="{t['accent']}">↗</text>
+    <text x="66" y="{top_pad + 54}" class="mono rise" font-size="13" font-weight="600" letter-spacing="1.5" fill="{t['accent']}" style="animation-delay:0.08s">{esc(index)}</text>
+    <text x="112" y="{top_pad + 58}" class="serif rise" font-size="36" fill="{t['ink']}" style="animation-delay:0.12s">{esc(title)}</text>
+    <text x="932" y="{top_pad + 48}" text-anchor="end" class="mono fade" font-size="10.5" letter-spacing="1.4" fill="{t['muted']}" style="animation-delay:0.22s">{esc(meta_right)}</text>
+    <text x="932" y="{top_pad + 120}" text-anchor="end" class="mono nudge" font-size="16" fill="{t['accent']}">↗</text>
 
-    <text x="112" y="{top_pad + 88}" class="sans" font-size="14" fill="{t['ink_soft']}">{esc(subtitle)}</text>
-    {"".join(tag_elems)}
+    <text x="112" y="{top_pad + 88}" class="sans rise" font-size="14" fill="{t['ink_soft']}" style="animation-delay:0.18s">{esc(subtitle)}</text>
+    <g class="fade" style="animation-delay:0.28s">{"".join(tag_elems)}</g>
     """
     return svg_wrap(w, h, body, t)
 
@@ -355,25 +401,27 @@ def make_toolkit(t: dict) -> str:
     col_svgs = []
     for i, (heading, items) in enumerate(cols):
         x = 40 + i * 234
+        cd = 0.08 + i * 0.10
         col_svgs.append(
-            f'<rect x="{x}" y="82" width="214" height="1" fill="{t["ink"]}"/>'
-            f'<text x="{x}" y="102" class="mono" font-size="10.5" letter-spacing="2" fill="{t["accent"]}">{esc(heading)}</text>'
+            f'<rect x="{x}" y="82" width="214" height="1" fill="{t["ink"]}" class="draw" style="animation-delay:{cd:.2f}s"/>'
+            f'<text x="{x}" y="102" class="mono fade" font-size="10.5" letter-spacing="2" fill="{t["accent"]}" style="animation-delay:{cd + 0.05:.2f}s">{esc(heading)}</text>'
         )
         for j, item in enumerate(items):
             iy = 132 + j * 24
+            idly = cd + 0.08 + j * 0.045
             col_svgs.append(
-                f'<rect x="{x}" y="{iy - 5}" width="4" height="4" fill="{t["rule"]}"/>'
-                f'<text x="{x + 12}" y="{iy}" class="sans" font-size="13.5" fill="{t["ink"]}">{esc(item)}</text>'
+                f'<rect x="{x}" y="{iy - 5}" width="4" height="4" fill="{t["rule"]}" class="fade" style="animation-delay:{idly:.2f}s"/>'
+                f'<text x="{x + 12}" y="{iy}" class="sans rise" font-size="13.5" fill="{t["ink"]}" style="animation-delay:{idly:.2f}s">{esc(item)}</text>'
             )
 
     body = f"""
-    <text x="40" y="42" class="mono" font-size="11" letter-spacing="2.2" fill="{t['muted']}">03  —  TOOLKIT</text>
-    <text x="960" y="42" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="{t['muted']}">DAILY STACK &amp; CRAFT</text>
-    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}"/>
+    <text x="40" y="42" class="mono fade" font-size="11" letter-spacing="2.2" fill="{t['muted']}">03  —  TOOLKIT</text>
+    <text x="960" y="42" text-anchor="end" class="mono fade" font-size="11" letter-spacing="2" fill="{t['muted']}">DAILY STACK &amp; CRAFT</text>
+    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}" class="draw"/>
 
     {"".join(col_svgs)}
 
-    <rect x="40" y="276" width="920" height="1" fill="{t['rule']}"/>
+    <rect x="40" y="276" width="920" height="1" fill="{t['rule']}" class="draw" style="animation-delay:0.55s"/>
     """
     return svg_wrap(w, h, body, t)
 
@@ -389,11 +437,14 @@ def make_pulse(t: dict, stats: dict) -> str:
     kpi_svgs = []
     for i, (val, label, sub) in enumerate(kpis):
         x = 40 + i * 234
+        kd = 0.06 + i * 0.09
         kpi_svgs.append(
+            f'<g class="rise" style="animation-delay:{kd:.2f}s">'
             f'<rect x="{x}" y="78" width="218" height="92" rx="3" fill="{t["card"]}" stroke="{t["rule"]}" stroke-width="1"/>'
             f'<text x="{x + 18}" y="128" class="serif" font-size="44" fill="{t["accent"] if i == 0 else t["ink"]}">{esc(val)}</text>'
             f'<text x="{x + 18}" y="148" class="mono" font-size="9.5" letter-spacing="1.6" fill="{t["ink_soft"]}">{esc(label)}</text>'
             f'<text x="{x + 18}" y="162" class="mono" font-size="8.5" letter-spacing="1.2" fill="{t["muted"]}">{esc(sub)}</text>'
+            f'</g>'
         )
 
     # Weekly bar chart
@@ -427,6 +478,8 @@ def make_pulse(t: dict, stats: dict) -> str:
     py = chart_bottom - chart_h - 8
     px_clamped = max(80, min(920, px))
     peak_lbl = (
+        f'<circle cx="{px:.1f}" cy="{chart_bottom - chart_h:.1f}" r="4.5" fill="none" stroke="{t["accent"]}" stroke-width="1" class="ping"/>'
+        f'<circle cx="{px:.1f}" cy="{chart_bottom - chart_h:.1f}" r="3" fill="{t["accent"]}" class="pulse"/>'
         f'<text x="{px_clamped:.1f}" y="{py:.1f}" text-anchor="middle" class="mono fade" '
         f'font-size="9.5" letter-spacing="1.2" fill="{t["accent"]}" style="animation-delay:1.1s">PEAK {peak}</text>'
     )
@@ -538,11 +591,12 @@ def make_seismo(t: dict, stats: dict) -> str:
         month_sum = sum(counts)
         lbl_col = t["accent"] if has_peak else t["muted"]
 
+        sd = 0.08 + r * 0.09
         paths.append(
-            f'<text x="40" y="{baseline + 3:.1f}" class="mono" font-size="9.5" letter-spacing="1.4" fill="{lbl_col}">{m["label"]}</text>'
+            f'<text x="40" y="{baseline + 3:.1f}" class="mono fade" font-size="9.5" letter-spacing="1.4" fill="{lbl_col}" style="animation-delay:{sd:.2f}s">{m["label"]}</text>'
             f'<path d="{fill_d}" fill="{t["bg"]}" opacity="0.92"/>'
-            f'<path d="{line_d}" fill="none" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round" stroke-linecap="round"/>'
-            f'<text x="962" y="{baseline + 3:.1f}" text-anchor="end" class="mono" font-size="8.5" fill="{lbl_col}">{month_sum if month_sum else "·"}</text>'
+            f'<path d="{line_d}" fill="none" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round" stroke-linecap="round" class="draw-p" style="animation-delay:{sd:.2f}s"/>'
+            f'<text x="962" y="{baseline + 3:.1f}" text-anchor="end" class="mono fade{" pulse" if has_peak else ""}" font-size="8.5" fill="{lbl_col}" style="animation-delay:{sd + 0.35:.2f}s">{month_sum if month_sum else "·"}</text>'
         )
 
     body = f"""
@@ -560,10 +614,10 @@ def make_seismo(t: dict, stats: dict) -> str:
 def make_contact(t: dict) -> str:
     w, h = 1000, 128
     body = f"""
-    <text x="40" y="42" class="mono" font-size="11" letter-spacing="2.2" fill="{t['muted']}">06  —  CONNECT</text>
-    <text x="960" y="42" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="{t['accent']}">SAY HELLO</text>
-    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}"/>
-    <text x="40" y="102" class="serif" font-size="30" fill="{t['ink']}">Let&apos;s build something <tspan font-style="italic" fill="{t['accent']}">worth shipping.</tspan></text>
+    <text x="40" y="42" class="mono fade" font-size="11" letter-spacing="2.2" fill="{t['muted']}">06  —  CONNECT</text>
+    <text x="960" y="42" text-anchor="end" class="mono fade pulse" font-size="11" letter-spacing="2" fill="{t['accent']}">SAY HELLO</text>
+    <rect x="40" y="56" width="920" height="1" fill="{t['rule']}" class="draw"/>
+    <text x="40" y="102" class="serif rise" font-size="30" fill="{t['ink']}" style="animation-delay:0.12s">Let&apos;s build something <tspan font-style="italic" fill="{t['accent']}">worth shipping.</tspan></text>
     """
     return svg_wrap(w, h, body, t)
 
@@ -571,11 +625,11 @@ def make_contact(t: dict) -> str:
 def make_link_button(t: dict, label: str, sub: str) -> str:
     w, h = 490, 92
     body = f"""
-    <rect x="18" y="8" width="454" height="74" rx="3" fill="{t['card']}" stroke="{t['rule']}" stroke-width="1"/>
-    <rect x="18" y="8" width="4" height="74" fill="{t['accent']}"/>
-    <text x="42" y="42" class="serif" font-size="25" fill="{t['ink']}">{esc(label)}</text>
-    <text x="42" y="64" class="mono" font-size="10.5" letter-spacing="0.8" fill="{t['muted']}">{esc(sub)}</text>
-    <text x="448" y="52" text-anchor="end" class="mono" font-size="18" fill="{t['accent']}">↗</text>
+    <rect x="18" y="8" width="454" height="74" rx="3" fill="{t['card']}" stroke="{t['rule']}" stroke-width="1" class="fade"/>
+    <rect x="18" y="8" width="4" height="74" fill="{t['accent']}" class="grow-d" style="animation-delay:0.1s"/>
+    <text x="42" y="42" class="serif rise" font-size="25" fill="{t['ink']}" style="animation-delay:0.12s">{esc(label)}</text>
+    <text x="42" y="64" class="mono fade" font-size="10.5" letter-spacing="0.8" fill="{t['muted']}" style="animation-delay:0.2s">{esc(sub)}</text>
+    <text x="448" y="52" text-anchor="end" class="mono nudge" font-size="18" fill="{t['accent']}">↗</text>
     """
     return svg_wrap(w, h, body, t)
 
@@ -583,9 +637,9 @@ def make_link_button(t: dict, label: str, sub: str) -> str:
 def make_colophon(t: dict, stats: dict) -> str:
     w, h = 1000, 96
     body = f"""
-    <rect x="40" y="20" width="920" height="1" fill="{t['rule']}"/>
-    <text x="40" y="58" class="serif" font-size="20" font-style="italic" fill="{t['ink']}">Thanks for reading.</text>
-    <text x="960" y="56" text-anchor="end" class="mono" font-size="10" letter-spacing="1.8" fill="{t['muted']}">{HANDLE}  ·  {esc(stats['updated'])}  ·  SCRIPTS/BUILD.PY</text>
+    <rect x="40" y="20" width="920" height="1" fill="{t['rule']}" class="draw"/>
+    <text x="40" y="58" class="serif rise" font-size="20" font-style="italic" fill="{t['ink']}" style="animation-delay:0.1s">Thanks for reading.</text>
+    <text x="960" y="56" text-anchor="end" class="mono fade" font-size="10" letter-spacing="1.8" fill="{t['muted']}" style="animation-delay:0.2s">{HANDLE}  ·  {esc(stats['updated'])}  ·  SCRIPTS/BUILD.PY</text>
     """
     return svg_wrap(w, h, body, t)
 
