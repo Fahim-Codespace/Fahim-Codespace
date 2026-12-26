@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="490" height="92" viewBox="0 0 490 92" role="img">
+  <style>
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes growY {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes drawX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+.sans  { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+.mono  { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.fade  { animation: fadeIn 0.7s ease-out both; }
+.rise  { animation: fadeUp 0.65s ease-out both; }
+.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pulse { animation: pulseDot 2.4s ease-in-out infinite; }
+</style>
+  <rect width="490" height="92" fill="#0A0E14"/>
+
+    <rect x="18" y="8" width="454" height="74" rx="3" fill="#10161F" stroke="#1F2937" stroke-width="1"/>
+    <rect x="18" y="8" width="4" height="74" fill="#38BDF8"/>
+    <text x="42" y="42" class="serif" font-size="25" fill="#F1F5F9">Facebook</text>
+    <text x="42" y="64" class="mono" font-size="10.5" letter-spacing="0.8" fill="#7C8AA0">facebook.com/fahim.siam.733</text>
+    <text x="448" y="52" text-anchor="end" class="mono" font-size="18" fill="#38BDF8">↗</text>
+    
+</svg>

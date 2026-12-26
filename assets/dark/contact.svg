@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="128" viewBox="0 0 1000 128" role="img">
+  <style>
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes growY {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes drawX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+.sans  { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+.mono  { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.fade  { animation: fadeIn 0.7s ease-out both; }
+.rise  { animation: fadeUp 0.65s ease-out both; }
+.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pulse { animation: pulseDot 2.4s ease-in-out infinite; }
+</style>
+  <rect width="1000" height="128" fill="#0A0E14"/>
+
+    <text x="40" y="42" class="mono" font-size="11" letter-spacing="2.2" fill="#7C8AA0">06  —  CONNECT</text>
+    <text x="960" y="42" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="#38BDF8">SAY HELLO</text>
+    <rect x="40" y="56" width="920" height="1" fill="#1F2937"/>
+    <text x="40" y="102" class="serif" font-size="30" fill="#F1F5F9">Let&apos;s build something <tspan font-style="italic" fill="#38BDF8">worth shipping.</tspan></text>
+    
+</svg>

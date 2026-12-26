@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="96" viewBox="0 0 1000 96" role="img">
+  <style>
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes growY {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes drawX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+.sans  { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+.mono  { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.fade  { animation: fadeIn 0.7s ease-out both; }
+.rise  { animation: fadeUp 0.65s ease-out both; }
+.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pulse { animation: pulseDot 2.4s ease-in-out infinite; }
+</style>
+  <rect width="1000" height="96" fill="#F6F5F0"/>
+
+    <rect x="40" y="20" width="920" height="1" fill="#DBD9D0"/>
+    <text x="40" y="58" class="serif" font-size="20" font-style="italic" fill="#0F172A">Thanks for reading.</text>
+    <text x="960" y="56" text-anchor="end" class="mono" font-size="10" letter-spacing="1.8" fill="#64748B">@FAHIM-CODESPACE  ·  2026-12-26  ·  SCRIPTS/BUILD.PY</text>
+    
+</svg>

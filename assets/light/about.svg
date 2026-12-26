@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" role="img">
+  <style>
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes growY {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes drawX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+.sans  { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+.mono  { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.fade  { animation: fadeIn 0.7s ease-out both; }
+.rise  { animation: fadeUp 0.65s ease-out both; }
+.grow  { transform-box: fill-box; transform-origin: bottom; animation: growY 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.draw  { transform-box: fill-box; transform-origin: left; animation: drawX 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pulse { animation: pulseDot 2.4s ease-in-out infinite; }
+</style>
+  <rect width="1000" height="260" fill="#F6F5F0"/>
+
+    <text x="40" y="42" class="mono" font-size="11" letter-spacing="2.2" fill="#64748B">01  —  ABOUT</text>
+    <text x="960" y="42" text-anchor="end" class="mono" font-size="11" letter-spacing="2" fill="#0284C7">OPEN TO COLLABORATION</text>
+    <rect x="40" y="56" width="920" height="1" fill="#DBD9D0"/>
+
+    <text x="40" y="100" class="serif rise" font-size="30" fill="#0F172A">Turning curiosity about <tspan font-style="italic" fill="#0284C7">AI &amp; web systems</tspan></text>
+    <text x="40" y="136" class="serif rise" font-size="30" fill="#0F172A">into clean, shipped products.</text>
+
+    <rect x="40" y="156" width="28" height="2" fill="#0284C7"/><text x="40" y="178" class="mono" font-size="10" letter-spacing="2" fill="#64748B">WEB &amp; FULL-STACK</text><text x="40" y="202" class="sans" font-size="13.5" fill="#334155">Responsive interfaces in React,</text><text x="40" y="220" class="sans" font-size="13.5" fill="#334155">Next.js, TypeScript &amp; Flutter.</text><rect x="354" y="156" width="28" height="2" fill="#0284C7"/><text x="354" y="178" class="mono" font-size="10" letter-spacing="2" fill="#64748B">AI &amp; AUTOMATION</text><text x="354" y="202" class="sans" font-size="13.5" fill="#334155">Exploring ML pipelines, bots,</text><text x="354" y="220" class="sans" font-size="13.5" fill="#334155">and automated workflows.</text><rect x="668" y="156" width="28" height="2" fill="#0284C7"/><text x="668" y="178" class="mono" font-size="10" letter-spacing="2" fill="#64748B">ALWAYS LEARNING</text><text x="668" y="202" class="sans" font-size="13.5" fill="#334155">Competitive coding in C++,</text><text x="668" y="220" class="sans" font-size="13.5" fill="#334155">hackathons, and shipping fast.</text>
+
+    <rect x="40" y="246" width="920" height="1" fill="#DBD9D0"/>
+    
+</svg>
